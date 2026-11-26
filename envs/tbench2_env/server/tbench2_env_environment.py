@@ -109,6 +109,14 @@ def _require_terminal_toolkit() -> Any:
         ) from _CAMEL_IMPORT_ERROR
 
     try:
+        # camel-ai still imports FastMCP from mcp 1.x (camel-ai/camel#4506), but
+        # openenv's fastmcp>=4 installs mcp 2.x, which renamed it MCPServer.
+        # Point the old names at MCPServer until camel-ai ships a fix.
+        import mcp.server
+
+        mcp.server.FastMCP = mcp.server.MCPServer
+        sys.modules["mcp.server.fastmcp"] = mcp.server
+
         from camel.toolkits import TerminalToolkit
     except Exception as exc:  # pragma: no cover
         _CAMEL_IMPORT_ERROR = exc
